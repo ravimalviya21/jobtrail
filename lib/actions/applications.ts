@@ -105,6 +105,22 @@ export async function setNextFollowup(input: unknown) {
   });
 }
 
+/** "Mark followed up": counts as activity now and clears any scheduled follow-up. */
+export async function markFollowedUp(input: unknown) {
+  return authedAction(idsSchema, input, async ({ ids }, { supabase }) => {
+    const { error, count } = await supabase
+      .from("applications")
+      .update(
+        { last_activity_at: new Date().toISOString(), next_followup_on: null },
+        { count: "exact" },
+      )
+      .in("id", ids);
+    if (error) return fail(dbError(error, "Could not update the application."));
+    revalidateApp();
+    return ok({ updated: count ?? 0 });
+  });
+}
+
 const moveSchema = z.object({
   id: uuid,
   status: z.enum(APPLICATION_STATUSES),

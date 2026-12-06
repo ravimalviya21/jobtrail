@@ -635,6 +635,7 @@ export type Database = {
     };
     Functions: {
       clear_sample_data: { Args: Record<PropertyKey, never>; Returns: undefined };
+      dashboard_stats: { Args: { p_week_end: string; p_week_start: string }; Returns: Json };
       load_sample_data: { Args: Record<PropertyKey, never>; Returns: undefined };
       move_application: {
         Args: {
@@ -643,6 +644,20 @@ export type Database = {
           p_status: Database["public"]["Enums"]["application_status"];
         };
         Returns: undefined;
+      };
+      needs_followup: {
+        Args: { p_today?: string };
+        Returns: {
+          company_id: string;
+          company_name: string;
+          days_idle: number;
+          id: string;
+          last_activity_at: string;
+          next_followup_on: string;
+          reason: string;
+          role_title: string;
+          status: Database["public"]["Enums"]["application_status"];
+        }[];
       };
     };
     Enums: {

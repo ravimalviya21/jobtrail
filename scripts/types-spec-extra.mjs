@@ -39,6 +39,13 @@ export const views = {
 
 export const functions = {
   clear_sample_data: { args: [], returns: { type: "undefined" } },
+  dashboard_stats: {
+    args: [
+      ["p_week_end", "string"],
+      ["p_week_start", "string"],
+    ],
+    returns: { type: "Json" },
+  },
   load_sample_data: { args: [], returns: { type: "undefined" } },
   move_application: {
     args: [
@@ -47,5 +54,21 @@ export const functions = {
       ["p_status", E("application_status")],
     ],
     returns: { type: "undefined" },
+  },
+  needs_followup: {
+    args: [["p_today", "string", true]],
+    returns: {
+      cols: [
+        ["company_id", "string"],
+        ["company_name", "string"],
+        ["days_idle", "number"],
+        ["id", "string"],
+        ["last_activity_at", "string"],
+        ["next_followup_on", "string"],
+        ["reason", "string"],
+        ["role_title", "string"],
+        ["status", E("application_status")],
+      ],
+    },
   },
 };

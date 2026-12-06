@@ -51,3 +51,17 @@ Choices made where the spec was ambiguous or where the current toolchain differs
 - **`.ics` export** is generated server-side (`/api/interviews/ics`, optional `?id=`), in UTC, with
   RFC 5545 escaping and line folding. It covers rounds from 30 days ago onward; it's a download, not
   a subscribable feed (that would need a secret token per user).
+- **Follow-up rule.** If an application has a `next_followup_on` date, that date alone decides
+  (due when it's today or earlier), so "Snooze" works by setting it to a future date. Otherwise it's
+  due when the status is `applied` or `interviewing` and `last_activity_at` is older than the
+  user's `followup_days`. Closed and accepted applications are never due. "Mark followed up" sets
+  `last_activity_at = now()` and clears `next_followup_on`. The rule lives in one SQL function,
+  `needs_followup(p_today)`, so a future email job (Supabase cron + Resend) can reuse it.
+- **User's "today".** A small client component stores the browser's IANA timezone in a `tz`
+  cookie; the server uses it for "today" (follow-ups) and "this week" (Monday to Sunday) on the
+  dashboard. Until the cookie exists (the first request), UTC is used, then the page refreshes once.
+- **Response rate** on the dashboard = applications that moved past `applied` ÷ applications that
+  left the wishlist, both from status history (the `application_outcomes` view).
+- **Global search** queries companies (name), applications (role title or company name) and
+  contacts (name) with `ilike`, 6–8 results each. A contact result opens the Contacts page filtered
+  to that name, since contacts have no detail page.

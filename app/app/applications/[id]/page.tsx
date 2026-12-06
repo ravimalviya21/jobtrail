@@ -10,6 +10,7 @@ import { ApplicationContacts } from "@/components/contacts/application-contacts"
 import { AddInterviewButton } from "@/components/interviews/add-interview-button";
 import { InterviewRow } from "@/components/interviews/interview-row";
 import { EmptyState } from "@/components/shared/empty-state";
+import { FollowupDatePicker } from "@/components/followups/followup-date-picker";
 import { LocalTime } from "@/components/shared/local-time";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { JOB_SOURCE_LABELS, WORK_MODE_LABELS } from "@/lib/constants";
@@ -68,7 +69,14 @@ export default async function ApplicationPage({
       ),
     ],
     ["Last activity", <LocalTime key="la" iso={app.last_activity_at} variant="relative" />],
-    ["Next follow-up", formatDateOnly(app.next_followup_on)],
+    [
+      "Next follow-up",
+      <FollowupDatePicker
+        key={`f-${app.next_followup_on}`}
+        id={app.id}
+        value={app.next_followup_on}
+      />,
+    ],
   ];
 
   return (
@@ -127,7 +135,7 @@ export default async function ApplicationPage({
               <CardTitle>Details</CardTitle>
             </CardHeader>
             <CardContent>
-              <dl className="grid grid-cols-[8rem_1fr] gap-y-2 text-sm">
+              <dl className="grid grid-cols-[8rem_1fr] items-center gap-y-2 text-sm">
                 {details.map(([k, v]) => (
                   <div key={k} className="contents">
                     <dt className="text-muted-foreground">{k}</dt>
