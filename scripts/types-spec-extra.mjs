@@ -2,6 +2,13 @@
 const E = (n) => `Database["public"]["Enums"]["${n}"]`;
 
 export const views = {
+  application_stage_reached: {
+    cols: [
+      ["application_id", "string"],
+      ["max_stage", "number"],
+      ["user_id", "string"],
+    ],
+  },
   application_outcomes: {
     cols: [
       ["application_id", "string"],
@@ -38,6 +45,13 @@ export const views = {
 };
 
 export const functions = {
+  analytics_summary: {
+    args: [
+      ["p_from", "string", true],
+      ["p_to", "string", true],
+    ],
+    returns: { type: "Json" },
+  },
   clear_sample_data: { args: [], returns: { type: "undefined" } },
   dashboard_stats: {
     args: [

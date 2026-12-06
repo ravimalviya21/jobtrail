@@ -65,3 +65,17 @@ Choices made where the spec was ambiguous or where the current toolchain differs
 - **Global search** queries companies (name), applications (role title or company name) and
   contacts (name) with `ilike`, 6–8 results each. A contact result opens the Contacts page filtered
   to that name, since contacts have no detail page.
+- **Analytics funnel = furthest stage ever reached.** Each application's highest stage across its
+  status history and current status (wishlist < applied < OA < interviewing < offer < accepted)
+  counts toward that stage and every stage before it, so an application that skipped OA still
+  counts at the OA step, and one rejected after interviews still counts as "interviewing". Closed
+  statuses aren't stages.
+- **Analytics date range** filters on each application's applied date (`applied_on`, else when it
+  first left the wishlist, else when it was created). Default range: last 90 days. All aggregation
+  is one `SECURITY INVOKER` RPC, `analytics_summary(p_from, p_to)`, over `security_invoker` views.
+- **Rates** (response, interview) are shares of _sent_ applications (left the wishlist). Interview
+  pass rate is passed ÷ (passed + failed); pending and cancelled rounds are left out. "Days to first
+  response / offer" are measured from the applied date to the first history entry at that stage.
+- **Chart colors** use a validated categorical palette (blue, orange; separate light and dark steps)
+  via CSS variables. Light-mode orange is under 3:1 contrast against white, so every chart has a
+  "Show as table" view and visible value labels.

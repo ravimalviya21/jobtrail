@@ -59,6 +59,13 @@ export type Database = {
             foreignKeyName: "ai_match_application_fk";
             columns: ["application_id", "user_id"];
             isOneToOne: false;
+            referencedRelation: "application_stage_reached";
+            referencedColumns: ["application_id", "user_id"];
+          },
+          {
+            foreignKeyName: "ai_match_application_fk";
+            columns: ["application_id", "user_id"];
+            isOneToOne: false;
             referencedRelation: "applications";
             referencedColumns: ["id", "user_id"];
           },
@@ -119,6 +126,13 @@ export type Database = {
             foreignKeyName: "application_contacts_application_fk";
             columns: ["application_id", "user_id"];
             isOneToOne: false;
+            referencedRelation: "application_stage_reached";
+            referencedColumns: ["application_id", "user_id"];
+          },
+          {
+            foreignKeyName: "application_contacts_application_fk";
+            columns: ["application_id", "user_id"];
+            isOneToOne: false;
             referencedRelation: "applications";
             referencedColumns: ["id", "user_id"];
           },
@@ -169,6 +183,13 @@ export type Database = {
             columns: ["application_id", "user_id"];
             isOneToOne: false;
             referencedRelation: "application_outcomes";
+            referencedColumns: ["application_id", "user_id"];
+          },
+          {
+            foreignKeyName: "status_history_application_fk";
+            columns: ["application_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "application_stage_reached";
             referencedColumns: ["application_id", "user_id"];
           },
           {
@@ -455,6 +476,13 @@ export type Database = {
             foreignKeyName: "interview_rounds_application_fk";
             columns: ["application_id", "user_id"];
             isOneToOne: false;
+            referencedRelation: "application_stage_reached";
+            referencedColumns: ["application_id", "user_id"];
+          },
+          {
+            foreignKeyName: "interview_rounds_application_fk";
+            columns: ["application_id", "user_id"];
+            isOneToOne: false;
             referencedRelation: "applications";
             referencedColumns: ["id", "user_id"];
           },
@@ -619,6 +647,15 @@ export type Database = {
           },
         ];
       };
+      application_stage_reached: {
+        Row: {
+          application_id: string;
+          max_stage: number | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
       resume_version_stats: {
         Row: {
           applications: number | null;
@@ -634,6 +671,7 @@ export type Database = {
       };
     };
     Functions: {
+      analytics_summary: { Args: { p_from?: string; p_to?: string }; Returns: Json };
       clear_sample_data: { Args: Record<PropertyKey, never>; Returns: undefined };
       dashboard_stats: { Args: { p_week_end: string; p_week_start: string }; Returns: Json };
       load_sample_data: { Args: Record<PropertyKey, never>; Returns: undefined };
