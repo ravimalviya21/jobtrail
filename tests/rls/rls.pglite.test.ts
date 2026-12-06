@@ -148,11 +148,11 @@ describe("RLS isolation between users", () => {
     await actAs(db, A);
     await db.query("insert into ai_usage_events (kind) values ('company_screenshot')");
     expect(await count("ai_usage_events")).toBe(1);
-    // No update/delete policies: even the owner can't remove or rewrite usage.
-    const del = await db.query("delete from ai_usage_events");
-    expect(del.affectedRows).toBe(0);
-    const upd = await db.query("update ai_usage_events set created_at = now() - interval '2 days'");
-    expect(upd.affectedRows).toBe(0);
+    // No update/delete grant (or policy): even the owner can't remove or rewrite usage.
+    await expect(db.query("delete from ai_usage_events")).rejects.toThrow(/permission denied/);
+    await expect(
+      db.query("update ai_usage_events set created_at = now() - interval '2 days'"),
+    ).rejects.toThrow(/permission denied/);
     await expect(
       db.query("insert into ai_usage_events (kind) values ('something_else')"),
     ).rejects.toThrow();
@@ -169,10 +169,13 @@ describe("RLS isolation between users", () => {
   it("anonymous requests see nothing", async () => {
     await actAsSuperuser(db);
     await db.query("set role anon");
-    // Supabase grants anon table access and relies on RLS, as mirrored here.
-    for (const t of ["companies", "applications", "profiles", "storage.objects"]) {
-      expect(await count(t), t).toBe(0);
+    // anon has no privileges on app tables at all (the migrations grant only to
+    // authenticated/service_role), and storage RLS hides every file.
+    for (const t of ["companies", "applications", "profiles", "ai_usage_events"]) {
+      await expect(count(t), t).rejects.toThrow(/permission denied/);
     }
+    await expect(db.query("select public.load_sample_data()")).rejects.toThrow(/permission denied/);
+    expect(await count("storage.objects")).toBe(0);
     await db.query("reset role");
   });
 });

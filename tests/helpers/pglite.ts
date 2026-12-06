@@ -41,11 +41,10 @@ const SUPABASE_STUBS = /* sql */ `
 
   grant usage on schema auth, storage, public to anon, authenticated, service_role;
   grant all on all tables in schema storage to anon, authenticated, service_role;
-`;
 
-const GRANTS = /* sql */ `
-  grant all on all tables in schema public to anon, authenticated, service_role;
-  grant execute on all functions in schema public to authenticated, service_role;
+  -- Mirror current hosted Supabase defaults: nothing in public is granted to the API
+  -- roles automatically, so the migrations must grant what the app needs themselves.
+  alter default privileges revoke execute on functions from public;
 `;
 
 export const MIGRATIONS_DIR = path.resolve(process.cwd(), "supabase/migrations");
@@ -62,7 +61,6 @@ export async function createTestDb() {
       throw new Error(`Migration ${file} failed: ${(error as Error).message}`);
     }
   }
-  await db.exec(GRANTS);
   return db;
 }
 
