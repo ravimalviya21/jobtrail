@@ -14,6 +14,7 @@ import { AddContactButton } from "@/components/contacts/add-contact-button";
 import { ContactQuickActions } from "@/components/contacts/contact-quick-actions";
 import { SimpleFilterBar } from "@/components/filters/simple-filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ExportButton } from "@/components/shared/export-button";
 import { PageHeader } from "@/components/shared/page-header";
 import { CONTACT_ROLES, CONTACT_ROLE_LABELS } from "@/lib/constants";
 import { formatDateOnly } from "@/lib/format";
@@ -46,7 +47,12 @@ export default async function ContactsPage({ searchParams }: PageProps<"/app/con
       <PageHeader
         title="Contacts"
         description="Recruiters, referrers and hiring managers, and the applications they’re tied to."
-        actions={<AddContactButton />}
+        actions={
+          <>
+            <ExportButton type="contacts" />
+            <AddContactButton />
+          </>
+        }
       />
       <SimpleFilterBar
         search={{ placeholder: "Search name, email, notes…" }}

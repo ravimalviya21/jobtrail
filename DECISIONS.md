@@ -79,3 +79,13 @@ Choices made where the spec was ambiguous or where the current toolchain differs
 - **Chart colors** use a validated categorical palette (blue, orange; separate light and dark steps)
   via CSS variables. Light-mode orange is under 3:1 contrast against white, so every chart has a
   "Show as table" view and visible value labels.
+- **CSV import** supports applications and companies (the two the spec names). Dates accept
+  `YYYY-MM-DD` and day-first `DD/MM/YYYY` (common in India; US month-first dates aren't
+  supported). Status, source, work mode, size and priority accept the stored value, the UI label,
+  or a few synonyms ("OA", "WFH"). Invalid rows are shown in the preview and skipped; the Server
+  Action re-validates every row. Importing companies skips names that already exist (no merge).
+  Imported applications get a status-history row at import time, so their funnel stage is known
+  but backdated stage dates are not.
+- **CSV export** streams 1,000-row pages, adds a UTF-8 BOM for Excel, prefixes cells that start
+  with `= + - @` with `'` (formula injection), and uses the import field names as headers so an
+  export can be re-imported. Export buttons download everything, not just the filtered view.

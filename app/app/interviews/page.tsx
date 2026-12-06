@@ -6,6 +6,7 @@ import { SimpleFilterBar } from "@/components/filters/simple-filter-bar";
 import { AddInterviewButton } from "@/components/interviews/add-interview-button";
 import { InterviewRow } from "@/components/interviews/interview-row";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ExportButton } from "@/components/shared/export-button";
 import { PageHeader } from "@/components/shared/page-header";
 import {
   INTERVIEW_MODES,
@@ -86,6 +87,7 @@ export default async function InterviewsPage({ searchParams }: PageProps<"/app/i
                 <Download className="size-4" aria-hidden /> Export .ics
               </a>
             </Button>
+            <ExportButton type="interviews" />
             <AddInterviewButton applications={appOptions} />
           </div>
         }

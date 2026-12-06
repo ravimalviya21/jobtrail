@@ -4,6 +4,7 @@ import { AddCompanyButton } from "@/components/companies/add-company-button";
 import { CompaniesCards, CompaniesTable } from "@/components/companies/companies-list";
 import { FilterBar } from "@/components/filters/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ExportButton } from "@/components/shared/export-button";
 import { PageHeader } from "@/components/shared/page-header";
 import { ViewToggle } from "@/components/shared/view-toggle";
 import { activeFilterCount, parseFilters } from "@/lib/filters";
@@ -31,6 +32,7 @@ export default async function CompaniesPage({ searchParams }: PageProps<"/app/co
         actions={
           <>
             <ViewToggle value={view} />
+            <ExportButton type="companies" />
             <AddCompanyButton />
           </>
         }

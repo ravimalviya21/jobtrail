@@ -4,6 +4,7 @@ import { AddApplicationButton } from "@/components/applications/add-application-
 import { ApplicationsTable } from "@/components/applications/applications-table";
 import { FilterBar } from "@/components/filters/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ExportButton } from "@/components/shared/export-button";
 import { PageHeader } from "@/components/shared/page-header";
 import { activeFilterCount, parseFilters } from "@/lib/filters";
 import { getApplications } from "@/lib/queries/applications";
@@ -25,7 +26,12 @@ export default async function ApplicationsPage({ searchParams }: PageProps<"/app
       <PageHeader
         title="Applications"
         description="Every role you've saved or applied to."
-        actions={<AddApplicationButton navigate />}
+        actions={
+          <>
+            <ExportButton type="applications" />
+            <AddApplicationButton navigate />
+          </>
+        }
       />
       <FilterBar page="applications" savedViews={savedViews} />
       {applications.length === 0 ? (
