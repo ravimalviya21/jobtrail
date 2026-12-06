@@ -12,7 +12,7 @@ import { GoogleButton } from "@/components/auth/google-button";
 import { signInWithPassword } from "@/lib/actions/auth";
 import { signInSchema } from "@/lib/validations/auth";
 
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm({ next, googleEnabled }: { next?: string; googleEnabled: boolean }) {
   const router = useRouter();
   const form = useForm({
     resolver: zodResolver(signInSchema),
@@ -32,10 +32,14 @@ export function LoginForm({ next }: { next?: string }) {
 
   return (
     <div className="grid gap-4">
-      <GoogleButton next={next} />
-      <div className="flex items-center gap-3 text-xs text-muted-foreground uppercase">
-        <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
-      </div>
+      {googleEnabled ? (
+        <>
+          <GoogleButton next={next} />
+          <div className="flex items-center gap-3 text-xs text-muted-foreground uppercase">
+            <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
+          </div>
+        </>
+      ) : null}
       <form onSubmit={onSubmit} className="grid gap-4" noValidate>
         <Field id="email" label="Email" error={errors.email?.message}>
           <Input

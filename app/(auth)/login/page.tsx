@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthCard } from "@/components/auth/auth-card";
 import { LoginForm } from "@/components/auth/login-form";
+import { isGoogleAuthEnabled } from "@/lib/auth-providers";
 
 export const metadata: Metadata = { title: "Log in" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { next } = await searchParams;
+  const [{ next }, googleEnabled] = await Promise.all([searchParams, isGoogleAuthEnabled()]);
   return (
     <AuthCard
       title="Welcome back"
@@ -20,7 +21,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </span>
       }
     >
-      <LoginForm next={typeof next === "string" ? next : undefined} />
+      <LoginForm next={typeof next === "string" ? next : undefined} googleEnabled={googleEnabled} />
     </AuthCard>
   );
 }

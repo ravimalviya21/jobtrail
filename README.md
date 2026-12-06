@@ -111,6 +111,9 @@ credentials. To turn it on locally:
    ```
 4. Restart the stack: `pnpm db:stop && pnpm db:start`.
 
+The **Continue with Google** button on the login and signup pages appears automatically once
+Supabase reports Google as enabled (within about 5 minutes). Until then, only email sign-in shows.
+
 For production, see [Google OAuth in production](#google-oauth-in-production).
 
 ### AI features: resume match and companies from a screenshot

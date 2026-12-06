@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthCard } from "@/components/auth/auth-card";
 import { SignupForm } from "@/components/auth/signup-form";
+import { isGoogleAuthEnabled } from "@/lib/auth-providers";
 
 export const metadata: Metadata = { title: "Sign up" };
 
-export default function SignupPage() {
+export default async function SignupPage() {
+  const googleEnabled = await isGoogleAuthEnabled();
   return (
     <AuthCard
       title="Create your account"
@@ -19,7 +21,7 @@ export default function SignupPage() {
         </span>
       }
     >
-      <SignupForm />
+      <SignupForm googleEnabled={googleEnabled} />
     </AuthCard>
   );
 }

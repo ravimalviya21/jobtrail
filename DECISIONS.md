@@ -16,6 +16,9 @@ Choices made where the spec was ambiguous or where the current toolchain differs
   `config.toml`.
 - **Google OAuth is disabled in the local Supabase config by default** so `supabase start` works
   without Google credentials; the README explains how to enable it locally and in production.
+  The **Continue with Google** button only appears when the Supabase project reports the Google
+  provider as enabled (its public `/auth/v1/settings`, cached for 5 minutes), so users never see a
+  button that fails.
 - **Email confirmation is on** (`enable_confirmations: true`), as the spec requires.
 
 ## Database

@@ -13,7 +13,7 @@ import { GoogleButton } from "@/components/auth/google-button";
 import { signUp } from "@/lib/actions/auth";
 import { signUpSchema } from "@/lib/validations/auth";
 
-export function SignupForm() {
+export function SignupForm({ googleEnabled }: { googleEnabled: boolean }) {
   const router = useRouter();
   const [sentTo, setSentTo] = useState<string | null>(null);
   const form = useForm({
@@ -51,10 +51,14 @@ export function SignupForm() {
 
   return (
     <div className="grid gap-4">
-      <GoogleButton />
-      <div className="flex items-center gap-3 text-xs text-muted-foreground uppercase">
-        <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
-      </div>
+      {googleEnabled ? (
+        <>
+          <GoogleButton />
+          <div className="flex items-center gap-3 text-xs text-muted-foreground uppercase">
+            <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
+          </div>
+        </>
+      ) : null}
       <form onSubmit={onSubmit} className="grid gap-4" noValidate>
         <Field id="fullName" label="Name" error={errors.fullName?.message}>
           <Input
