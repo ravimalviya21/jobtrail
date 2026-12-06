@@ -52,6 +52,15 @@ export const optionalDateTime = z.preprocess(
   z.iso.datetime({ offset: true, error: "Enter a valid date and time" }).nullable(),
 );
 
+/** `<input type="datetime-local">` value (no offset), used only by client-side form schemas. */
+export const optionalLocalDateTime = z.preprocess(
+  blankToNull,
+  z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/, "Enter a valid date and time")
+    .nullable(),
+);
+
 export const optionalNumber = (opts: { min?: number; max?: number; int?: boolean } = {}) =>
   z.preprocess(
     (v) => {

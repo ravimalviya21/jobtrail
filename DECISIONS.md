@@ -28,8 +28,10 @@ Choices made where the spec was ambiguous or where the current toolchain differs
   (`from_status = null`), so analytics can count the stage an application started in.
 - **Interview activity bumps `applications.last_activity_at`** (trigger), so "interviewing with no
   activity" means no status change _and_ no interview logged.
-- **`application_contacts.is_referrer`** marks a referral per application, in addition to the
-  contact-level `referrer` role. Both drive the "Referred by X" badge.
+- **`application_contacts.is_referrer`** marks a referral per application, separately from the
+  contact-level `referrer` role. The "Referred by X" line on an application uses the per-application
+  flag; picking a contact whose role is Referrer pre-ticks it when linking, and the Contacts page's
+  "Referrers only" filter matches either.
 - **Sample data** is flagged with `is_sample` on companies, applications, resumes and contacts;
   `load_sample_data()` / `clear_sample_data()` are `SECURITY INVOKER` SQL functions shared by
   onboarding and `supabase/seed.sql`.
@@ -40,3 +42,12 @@ Choices made where the spec was ambiguous or where the current toolchain differs
   PGlite (in-process Postgres) with small stand-ins for Supabase's `auth` and `storage` schemas,
   so RLS is verified on every `pnpm test`. A live-stack variant (including Storage over HTTP)
   runs when Supabase env vars are present.
+- **Interview times.** Rounds are stored as `timestamptz`; the form takes `datetime-local` in the
+  browser's timezone and sends ISO with an offset. The Interviews page's date-range filter compares
+  whole UTC days, a simplification that can shift edge cases by a few hours.
+- **Upcoming vs past interviews.** "Upcoming" means outcome `pending` and either unscheduled or
+  starting no more than an hour ago; everything else (including pending rounds whose time has
+  passed) is "Past", so stale rounds surface for an outcome update.
+- **`.ics` export** is generated server-side (`/api/interviews/ics`, optional `?id=`), in UTC, with
+  RFC 5545 escaping and line folding. It covers rounds from 30 days ago onward; it's a download, not
+  a subscribable feed (that would need a secret token per user).

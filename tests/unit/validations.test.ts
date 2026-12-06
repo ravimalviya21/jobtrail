@@ -3,6 +3,7 @@ import { applicationSchema } from "@/lib/validations/application";
 import { companySchema } from "@/lib/validations/company";
 import { signUpSchema } from "@/lib/validations/auth";
 import { optionalUrl, stringList } from "@/lib/validations/common";
+import { interviewFormSchema, interviewSchema } from "@/lib/validations/interview";
 
 const UUID = "3f2b8a2e-6b1a-4c55-9a3b-2f6c1d9e8a10";
 
@@ -91,5 +92,34 @@ describe("signUpSchema", () => {
     expect(
       signUpSchema.safeParse({ ...base, password: "short", confirmPassword: "short" }).success,
     ).toBe(false);
+  });
+});
+
+describe("interview schemas", () => {
+  const base = { application_id: "6f1d3c1e-8a52-4b7e-9a63-2f9a3c1d4e5f", round_type: "technical" };
+
+  it("form schema accepts datetime-local values; server schema requires an offset", () => {
+    expect(
+      interviewFormSchema.safeParse({ ...base, scheduled_at: "2026-12-20T15:30" }).success,
+    ).toBe(true);
+    expect(interviewSchema.safeParse({ ...base, scheduled_at: "2026-12-20T15:30" }).success).toBe(
+      false,
+    );
+    expect(
+      interviewSchema.safeParse({ ...base, scheduled_at: "2026-12-20T10:00:00.000Z" }).success,
+    ).toBe(true);
+  });
+
+  it("defaults round number and outcome, blanks become null", () => {
+    const r = interviewSchema.parse({
+      ...base,
+      round_number: "",
+      scheduled_at: "",
+      meeting_link: "",
+    });
+    expect(r.round_number).toBe(1);
+    expect(r.outcome).toBe("pending");
+    expect(r.scheduled_at).toBeNull();
+    expect(r.meeting_link).toBeNull();
   });
 });
