@@ -539,6 +539,14 @@ export type Database = {
         Args: never;
         Returns: undefined;
       };
+      move_application: {
+        Args: {
+          p_id: string;
+          p_ordered_ids: string[];
+          p_status: Database["public"]["Enums"]["application_status"];
+        };
+        Returns: undefined;
+      };
     };
     Enums: {
       application_status:

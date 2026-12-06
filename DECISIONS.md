@@ -27,7 +27,7 @@ Choices made where the spec was ambiguous or where the current toolchain differs
 - **Initial status is logged.** The history trigger also writes a row on insert
   (`from_status = null`), so analytics can count the stage an application started in.
 - **Interview activity bumps `applications.last_activity_at`** (trigger), so "interviewing with no
-  activity" means no status change *and* no interview logged.
+  activity" means no status change _and_ no interview logged.
 - **`application_contacts.is_referrer`** marks a referral per application, in addition to the
   contact-level `referrer` role. Both drive the "Referred by X" badge.
 - **Sample data** is flagged with `is_sample` on companies, applications, resumes and contacts;
