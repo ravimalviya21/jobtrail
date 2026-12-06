@@ -29,7 +29,7 @@ import {
   CLOSED_STATUSES,
   OPEN_STATUSES,
   STATUS_LABELS,
-  STATUS_STYLES,
+  STATUS_COLORS,
   type ApplicationStatus,
 } from "@/lib/constants";
 import {
@@ -64,7 +64,11 @@ function Column({
     >
       <header className="flex items-center justify-between px-3 py-2">
         <h2 id={headingId} className="flex items-center gap-2 text-sm font-semibold">
-          <span className={cn("size-2 rounded-full", STATUS_STYLES[status])} aria-hidden />
+          <span
+            className="size-2 rounded-full"
+            style={{ backgroundColor: STATUS_COLORS[status] }}
+            aria-hidden
+          />
           {STATUS_LABELS[status]}
         </h2>
         <span

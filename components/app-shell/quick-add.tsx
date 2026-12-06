@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, ListChecks, Plus, Upload } from "lucide-react";
+import { Building2, FileText, ListChecks, Plus, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -13,8 +13,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ApplicationFormDialog } from "@/components/applications/application-form-dialog";
 import { CompanyFormDialog } from "@/components/companies/company-form-dialog";
+import { ResumeFormDialog } from "@/components/resumes/resume-form-dialog";
 
-type Kind = "company" | "application" | null;
+type Kind = "company" | "application" | "resume" | null;
 
 /** Top-bar "+ Add" quick-create menu. */
 export function QuickAdd({ extraItems }: { extraItems?: React.ReactNode }) {
@@ -38,6 +39,9 @@ export function QuickAdd({ extraItems }: { extraItems?: React.ReactNode }) {
           <DropdownMenuItem onSelect={() => setOpen("company")}>
             <Building2 className="size-4" aria-hidden /> Company
           </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setOpen("resume")}>
+            <FileText className="size-4" aria-hidden /> Resume version
+          </DropdownMenuItem>
           {extraItems}
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => router.push("/app/import")}>
@@ -55,6 +59,7 @@ export function QuickAdd({ extraItems }: { extraItems?: React.ReactNode }) {
         onOpenChange={close}
         onSaved={(c) => router.push(`/app/companies/${c.id}`)}
       />
+      <ResumeFormDialog open={open === "resume"} onOpenChange={close} />
     </>
   );
 }

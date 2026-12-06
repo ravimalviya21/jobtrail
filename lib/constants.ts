@@ -75,6 +75,19 @@ export const STATUS_STYLES: Record<ApplicationStatus, string> = {
   ghosted: "bg-stone-200 text-stone-700 dark:bg-stone-800 dark:text-stone-300",
 };
 
+/** Solid accent colour per status (column dots, chart series). */
+export const STATUS_COLORS: Record<ApplicationStatus, string> = {
+  wishlist: "#94a3b8",
+  applied: "#3b82f6",
+  oa_assessment: "#06b6d4",
+  interviewing: "#8b5cf6",
+  offer: "#f59e0b",
+  accepted: "#10b981",
+  rejected: "#ef4444",
+  withdrawn: "#71717a",
+  ghosted: "#a8a29e",
+};
+
 export const JOB_SOURCE_LABELS: Record<JobSource, string> = {
   linkedin: "LinkedIn",
   company_site: "Company site",

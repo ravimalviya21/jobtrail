@@ -1,5 +1,41 @@
 // Views and RPC functions for the offline type generator (see gen-types-offline.mjs).
-export const views = {};
+const E = (n) => `Database["public"]["Enums"]["${n}"]`;
+
+export const views = {
+  application_outcomes: {
+    cols: [
+      ["application_id", "string"],
+      ["user_id", "string"],
+      ["company_id", "string"],
+      ["resume_version_id", "string"],
+      ["job_source", E("job_source")],
+      ["work_mode", E("work_mode")],
+      ["status", E("application_status")],
+      ["domain_industry", "string"],
+      ["created_at", "string"],
+      ["applied_date", "string"],
+      ["was_applied", "boolean"],
+      ["responded", "boolean"],
+      ["interviewed", "boolean"],
+      ["offered", "boolean"],
+      ["accepted", "boolean"],
+      ["had_oa", "boolean"],
+      ["first_response_at", "string"],
+      ["offer_at", "string"],
+    ],
+  },
+  resume_version_stats: {
+    cols: [
+      ["resume_version_id", "string"],
+      ["user_id", "string"],
+      ["applications", "number"],
+      ["applied", "number"],
+      ["responses", "number"],
+      ["interviews", "number"],
+      ["offers", "number"],
+    ],
+  },
+};
 
 export const functions = {
   clear_sample_data: { args: [], returns: { type: "undefined" } },
@@ -8,7 +44,7 @@ export const functions = {
     args: [
       ["p_id", "string"],
       ["p_ordered_ids", "string[]"],
-      ["p_status", 'Database["public"]["Enums"]["application_status"]'],
+      ["p_status", E("application_status")],
     ],
     returns: { type: "undefined" },
   },
