@@ -89,3 +89,17 @@ Choices made where the spec was ambiguous or where the current toolchain differs
 - **CSV export** streams 1,000-row pages, adds a UTF-8 BOM for Excel, prefixes cells that start
   with `= + - @` with `'` (formula injection), and uses the import field names as headers so an
   export can be re-imported. Export buttons download everything, not just the filtered view.
+- **AI match.** `POST /api/ai/match` uses `client.messages.parse` with a Zod structured-output
+  format; the parsed result is checked again with a stricter Zod schema (integer score 0–100,
+  3–5 suggestions, length limits) before it's saved. Model: `ANTHROPIC_MODEL`, default
+  `claude-opus-5-5` (thinking is always on for that model, so no `thinking` parameter is sent;
+  `effort: "medium"`). The job description and resume text are untrusted, so they go in tagged
+  blocks and the system prompt tells the model to treat them as data. Inputs are capped at
+  30,000 characters each.
+- **AI rate limit** is 20 runs per rolling 24 hours per user, counted from `ai_match_results`.
+  Only saved results count, so failed calls don't use quota. Two simultaneous requests at 19/20
+  can both run (a soft limit), which is acceptable for a cost guard.
+- **AI prerequisites**: the application needs a job description and the resume version needs text
+  (at least 50 characters each); otherwise the route returns 422 with a message saying what to add.
+  Without `ANTHROPIC_API_KEY` the route returns 503 and the tab shows "AI matching is not
+  configured".

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarClock, ExternalLink, Handshake, Sparkles } from "lucide-react";
+import { ArrowLeft, CalendarClock, ExternalLink, Handshake } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ApplicationActions } from "@/components/applications/application-actions";
 import { StatusTimeline } from "@/components/applications/status-timeline";
+import { AiMatchPanel } from "@/components/ai/ai-match-panel";
 import { ApplicationContacts } from "@/components/contacts/application-contacts";
 import { AddInterviewButton } from "@/components/interviews/add-interview-button";
 import { InterviewRow } from "@/components/interviews/interview-row";
@@ -15,6 +16,9 @@ import { LocalTime } from "@/components/shared/local-time";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { JOB_SOURCE_LABELS, WORK_MODE_LABELS } from "@/lib/constants";
 import { formatDateOnly, formatSalary } from "@/lib/format";
+import { AI_DAILY_LIMIT } from "@/lib/ai/schema";
+import { aiRunsLast24h } from "@/lib/ai/usage";
+import { isAiConfigured } from "@/lib/env.server";
 import { getApplication } from "@/lib/queries/applications";
 import { getApplicationContacts } from "@/lib/queries/contacts";
 import { getInterviews } from "@/lib/queries/interviews";
@@ -37,7 +41,16 @@ export default async function ApplicationPage({
   if (!app) notFound();
   const { company, resume, ...application } = app;
 
-  const [rounds, contacts, { data: history, error: historyError }] = await Promise.all([
+  const aiConfigured = isAiConfigured();
+  const [
+    rounds,
+    contacts,
+    { data: history, error: historyError },
+    { data: aiRuns },
+    { data: resumeRows },
+    { data: resumesWithText },
+    aiUsed,
+  ] = await Promise.all([
     getInterviews(supabase, { applicationId: id }),
     getApplicationContacts(supabase, id),
     supabase
@@ -46,6 +59,23 @@ export default async function ApplicationPage({
       .eq("application_id", id)
       .order("changed_at", { ascending: false })
       .order("created_at", { ascending: false }),
+    supabase
+      .from("ai_match_results")
+      .select("*, resume:resume_versions!ai_match_resume_fk ( name )")
+      .eq("application_id", id)
+      .order("created_at", { ascending: false })
+      .limit(20),
+    supabase
+      .from("resume_versions")
+      .select("id, name")
+      .order("is_default", { ascending: false })
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("resume_versions")
+      .select("id")
+      .not("extracted_text", "is", null)
+      .neq("extracted_text", ""),
+    aiConfigured ? aiRunsLast24h(supabase) : Promise.resolve(0),
   ]);
   if (historyError) throw historyError;
   const referrers = contacts.filter((c) => c.is_referrer);
@@ -204,10 +234,22 @@ export default async function ApplicationPage({
           </Card>
         </TabsContent>
         <TabsContent value="ai">
-          <EmptyState
-            icon={Sparkles}
-            title="AI match"
-            description="Compare this job description with a resume version."
+          <AiMatchPanel
+            configured={aiConfigured}
+            applicationId={id}
+            hasJobDescription={(app.job_description?.trim().length ?? 0) >= 50}
+            resumes={(resumeRows ?? []).map((r) => ({
+              id: r.id,
+              name: r.name,
+              has_text: (resumesWithText ?? []).some((t) => t.id === r.id),
+            }))}
+            defaultResumeId={app.resume_version_id}
+            history={(aiRuns ?? []).map(({ resume, ...r }) => ({
+              ...r,
+              resume_name: resume?.name ?? null,
+            }))}
+            used={aiUsed}
+            limit={AI_DAILY_LIMIT}
           />
         </TabsContent>
       </Tabs>
