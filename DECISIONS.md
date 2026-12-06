@@ -103,3 +103,41 @@ Choices made where the spec was ambiguous or where the current toolchain differs
   (at least 50 characters each); otherwise the route returns 422 with a message saying what to add.
   Without `ANTHROPIC_API_KEY` the route returns 503 and the tab shows "AI matching is not
   configured".
+
+## Settings, onboarding and tests
+
+- **Account deletion** first removes the user's files from the `resumes` bucket using their own
+  session (so storage RLS still applies). It then deletes the auth user with the service-role
+  client in `lib/supabase/admin.ts`; every table cascades from `auth.users`. The user is signed out
+  and sent to `/?deleted=1`. The user must type `DELETE` to confirm.
+- **Display name** is saved to `profiles.full_name` and mirrored to the auth user's metadata.
+  `followup_days` accepts 1–90.
+- **Onboarding checklist** appears on the dashboard until the user has a resume, a company and an
+  application. It offers **Load sample data** while there are no applications. Load and clear
+  sample data are also on the Settings page.
+- **Playwright** runs only on Chromium. It reads the confirmation link from the local Mailpit API,
+  so it needs the local Supabase stack. It drags with the mouse; keyboard drag is available in the
+  UI but isn't tested end to end.
+- **Live RLS test** (`tests/rls/rls.supabase.test.ts`) only runs when `SUPABASE_TEST_*` variables
+  are set, so `pnpm test` stays Docker-free. The PGlite RLS tests always run.
+
+## Not done / known limitations
+
+Checked against the spec at the end of Phase 11.
+
+- **Email reminders** are not built, as the spec asks. The README describes the future step
+  (Supabase Cron + an Edge Function + Resend, reusing `needs_followup`).
+- **`profiles.avatar_url`** is stored (Google sign-in fills it from the OAuth metadata) but is not
+  shown. The UI shows initials, and there is no avatar upload.
+- **Loading states** use one skeleton (`app/app/loading.tsx`) and one error boundary
+  (`app/app/error.tsx`) shared by every `/app/*` page, not a skeleton per page. Empty states are per
+  list.
+- **Contacts have no detail page.** Editing happens in a dialog, and global search opens the
+  filtered Contacts list.
+- **CSV export** always exports all of the user's rows for the type, ignoring the page's current
+  filters.
+- **Interview date-range filter** compares whole UTC days (see above).
+- **E2E test users** are left behind in the local database; `pnpm db:reset` clears them.
+- **Account deletion is not transactional across Storage and Auth.** If deleting the auth user fails
+  after the files were removed, the rows remain but the PDFs are gone. The action reports the error
+  and can be retried.

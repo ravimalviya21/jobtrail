@@ -15,12 +15,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FollowupList } from "@/components/followups/followup-list";
 import { InterviewRow } from "@/components/interviews/interview-row";
+import { OnboardingChecklist } from "@/components/onboarding/onboarding-checklist";
 import { LocalTime } from "@/components/shared/local-time";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { getUser } from "@/lib/auth";
 import { formatPercent } from "@/lib/format";
 import { getDashboard, getFollowups } from "@/lib/queries/dashboard";
+import { getOnboardingState, getProfile } from "@/lib/queries/profile";
 import { createClient } from "@/lib/supabase/server";
 import { getUserTimeZone } from "@/lib/timezone";
 
@@ -29,12 +30,13 @@ export const metadata: Metadata = { title: "Dashboard" };
 export default async function DashboardPage() {
   const supabase = await createClient();
   const timeZone = await getUserTimeZone();
-  const [user, { stats, upcoming, activity }, followups] = await Promise.all([
-    getUser(),
+  const [profile, onboarding, { stats, upcoming, activity }, followups] = await Promise.all([
+    getProfile(),
+    getOnboardingState(),
     getDashboard(supabase, timeZone),
     getFollowups(supabase, timeZone),
   ]);
-  const firstName = ((user?.user_metadata?.full_name as string | undefined) ?? "").split(" ")[0];
+  const firstName = (profile?.full_name ?? "").trim().split(/\s+/)[0];
   const responseRate = stats.applied > 0 ? stats.responded / stats.applied : null;
 
   const cards = [
@@ -69,6 +71,8 @@ export default async function DashboardPage() {
         title={firstName ? `Hi, ${firstName}` : "Dashboard"}
         description="Where your search stands today."
       />
+
+      <OnboardingChecklist {...onboarding} />
 
       <ul className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         {cards.map(({ label, value, icon: Icon, href, hint }) => (

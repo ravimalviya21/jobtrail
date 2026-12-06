@@ -11,6 +11,7 @@ import { LookupsProvider } from "@/components/providers/lookups-provider";
 import { requireUser } from "@/lib/auth";
 import { getFollowups } from "@/lib/queries/dashboard";
 import { getLookups } from "@/lib/queries/lookups";
+import { getProfile } from "@/lib/queries/profile";
 import { createClient } from "@/lib/supabase/server";
 import { TZ_COOKIE, getUserTimeZone } from "@/lib/timezone";
 import { cookies } from "next/headers";
@@ -24,7 +25,8 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
     getLookups(supabase),
     getFollowups(supabase, timeZone),
   ]);
-  const name = (user.user_metadata?.full_name as string | undefined) ?? "";
+  const profile = await getProfile();
+  const name = profile?.full_name || ((user.user_metadata?.full_name as string | undefined) ?? "");
   const badges = { followups: followups.length };
 
   return (

@@ -22,7 +22,8 @@ const features = [
   },
 ];
 
-export default function LandingPage() {
+export default async function LandingPage({ searchParams }: PageProps<"/">) {
+  const { deleted } = await searchParams;
   return (
     <div className="flex min-h-svh flex-col">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between p-4">
@@ -37,6 +38,11 @@ export default function LandingPage() {
           </Button>
         </nav>
       </header>
+      {deleted === "1" ? (
+        <p role="status" className="bg-muted px-4 py-2 text-center text-sm">
+          Your account and all of its data have been deleted.
+        </p>
+      ) : null}
       <main className="flex-1">
         <section className="mx-auto max-w-3xl px-4 pt-20 pb-16 text-center">
           <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">
