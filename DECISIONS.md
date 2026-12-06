@@ -17,3 +17,26 @@ Choices made where the spec was ambiguous or where the current toolchain differs
 - **Google OAuth is disabled in the local Supabase config by default** so `supabase start` works
   without Google credentials; the README explains how to enable it locally and in production.
 - **Email confirmation is on** (`enable_confirmations: true`), as the spec requires.
+
+## Database
+
+- **Composite ownership foreign keys.** Child rows reference parents with `(parent_id, user_id)`
+  so a user can't link their rows to another user's rows, even with a leaked UUID. Optional links
+  use `ON DELETE SET NULL (column)` (Postgres 15+) so `user_id` stays intact.
+- **`user_id` defaults to `auth.uid()`** for convenience; RLS `with check` still enforces it.
+- **Initial status is logged.** The history trigger also writes a row on insert
+  (`from_status = null`), so analytics can count the stage an application started in.
+- **Interview activity bumps `applications.last_activity_at`** (trigger), so "interviewing with no
+  activity" means no status change *and* no interview logged.
+- **`application_contacts.is_referrer`** marks a referral per application, in addition to the
+  contact-level `referrer` role. Both drive the "Referred by X" badge.
+- **Sample data** is flagged with `is_sample` on companies, applications, resumes and contacts;
+  `load_sample_data()` / `clear_sample_data()` are `SECURITY INVOKER` SQL functions shared by
+  onboarding and `supabase/seed.sql`.
+- **Types without Docker.** Docker wasn't available while building, so `lib/database.types.ts`
+  was produced by `scripts/gen-types-offline.mjs` in the exact shape of `supabase gen types`.
+  With the local stack running, `pnpm db:types` regenerates it from the live schema.
+- **RLS tests run without Docker.** `tests/rls/rls.pglite.test.ts` applies the real migrations to
+  PGlite (in-process Postgres) with small stand-ins for Supabase's `auth` and `storage` schemas,
+  so RLS is verified on every `pnpm test`. A live-stack variant (including Storage over HTTP)
+  runs when Supabase env vars are present.
