@@ -1,0 +1,10 @@
+# Never upload local secrets or machine-specific files; Vercel gets env vars from its settings.
+.env*
+!.env.example
+.vercel
+.next
+node_modules
+supabase/.temp
+supabase/.branches
+test-results
+playwright-report
