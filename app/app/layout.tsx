@@ -13,6 +13,7 @@ import { getFollowups } from "@/lib/queries/dashboard";
 import { getLookups } from "@/lib/queries/lookups";
 import { getProfile } from "@/lib/queries/profile";
 import { createClient } from "@/lib/supabase/server";
+import { isAiConfigured } from "@/lib/env.server";
 import { TZ_COOKIE, getUserTimeZone } from "@/lib/timezone";
 import { cookies } from "next/headers";
 
@@ -42,7 +43,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
             <div className="flex flex-1 justify-start md:justify-start">
               <GlobalSearch />
             </div>
-            <QuickAdd />
+            <QuickAdd aiEnabled={isAiConfigured()} />
             <RemindersPopover items={followups} />
             <ThemeToggle />
             <UserMenu name={name} email={user.email ?? ""} />

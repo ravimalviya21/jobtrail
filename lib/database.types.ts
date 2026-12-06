@@ -85,6 +85,31 @@ export type Database = {
           },
         ];
       };
+      ai_usage_events: {
+        Row: {
+          created_at: string;
+          id: string;
+          kind: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          kind: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       application_contacts: {
         Row: {
           application_id: string;

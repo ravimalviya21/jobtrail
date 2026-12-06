@@ -144,6 +144,28 @@ describe("RLS isolation between users", () => {
     expect(await count("storage.objects")).toBe(1);
   });
 
+  it("AI usage events are private and can't be erased to reset the limit", async () => {
+    await actAs(db, A);
+    await db.query("insert into ai_usage_events (kind) values ('company_screenshot')");
+    expect(await count("ai_usage_events")).toBe(1);
+    // No update/delete policies: even the owner can't remove or rewrite usage.
+    const del = await db.query("delete from ai_usage_events");
+    expect(del.affectedRows).toBe(0);
+    const upd = await db.query("update ai_usage_events set created_at = now() - interval '2 days'");
+    expect(upd.affectedRows).toBe(0);
+    await expect(
+      db.query("insert into ai_usage_events (kind) values ('something_else')"),
+    ).rejects.toThrow();
+
+    await actAs(db, B);
+    expect(await count("ai_usage_events")).toBe(0);
+    await expect(
+      db.query("insert into ai_usage_events (kind, user_id) values ('company_screenshot', $1)", [
+        A,
+      ]),
+    ).rejects.toThrow(/row-level security/);
+  });
+
   it("anonymous requests see nothing", async () => {
     await actAsSuperuser(db);
     await db.query("set role anon");

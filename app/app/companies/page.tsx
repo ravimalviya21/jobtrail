@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Building2 } from "lucide-react";
 import { AddCompanyButton } from "@/components/companies/add-company-button";
+import { ScreenshotImportButton } from "@/components/companies/screenshot-import-button";
 import { CompaniesCards, CompaniesTable } from "@/components/companies/companies-list";
 import { FilterBar } from "@/components/filters/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -10,6 +11,7 @@ import { ViewToggle } from "@/components/shared/view-toggle";
 import { activeFilterCount, parseFilters } from "@/lib/filters";
 import { getCompanies } from "@/lib/queries/companies";
 import { getSavedViews } from "@/lib/queries/saved-views";
+import { isAiConfigured } from "@/lib/env.server";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Companies" };
@@ -19,6 +21,7 @@ export default async function CompaniesPage({ searchParams }: PageProps<"/app/co
   const filters = parseFilters(sp);
   const view = sp.view === "cards" ? "cards" : "table";
   const supabase = await createClient();
+  const aiEnabled = isAiConfigured();
   const [companies, savedViews] = await Promise.all([
     getCompanies(supabase, filters),
     getSavedViews(supabase, "companies"),
@@ -33,6 +36,7 @@ export default async function CompaniesPage({ searchParams }: PageProps<"/app/co
           <>
             <ViewToggle value={view} />
             <ExportButton type="companies" />
+            {aiEnabled ? <ScreenshotImportButton /> : null}
             <AddCompanyButton />
           </>
         }
@@ -54,7 +58,12 @@ export default async function CompaniesPage({ searchParams }: PageProps<"/app/co
             icon={Building2}
             title="No target companies yet"
             description="Add the companies you want to work at, then log applications against them."
-            action={<AddCompanyButton />}
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                <AddCompanyButton />
+                {aiEnabled ? <ScreenshotImportButton /> : null}
+              </div>
+            }
           />
         )
       ) : (

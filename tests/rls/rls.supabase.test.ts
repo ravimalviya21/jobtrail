@@ -103,6 +103,7 @@ describe.skipIf(!enabled)("RLS on a live Supabase stack", () => {
       "application_contacts",
       "saved_views",
       "ai_match_results",
+      "ai_usage_events",
     ] as const) {
       const { data, error } = await b.from(table).select("*");
       expect(error, table).toBeNull();

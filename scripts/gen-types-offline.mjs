@@ -208,6 +208,10 @@ const tables = {
     ],
     rels: [],
   },
+  ai_usage_events: {
+    cols: [...std, ["kind", "string", false, false], ...ts],
+    rels: [],
+  },
   saved_views: {
     cols: [
       ...std,

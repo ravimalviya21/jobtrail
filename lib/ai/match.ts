@@ -1,19 +1,19 @@
 import "server-only";
-import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { matchOutputSchema, matchResultSchema, type MatchResult } from "@/lib/ai/schema";
 import { serverEnv } from "@/lib/env.server";
+import {
+  AiError,
+  checkStopReason,
+  getAnthropic,
+  toAiError,
+  type ParseClient,
+} from "@/lib/ai/client";
 
 const MAX_INPUT_CHARS = 30_000;
 
-export class MatchError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-  ) {
-    super(message);
-  }
-}
+/** Kept as the name the AI match route and tests use. */
+export const MatchError = AiError;
 
 const SYSTEM = `You are an experienced technical recruiter. You compare one candidate's resume with one job description and score how well they fit.
 
@@ -48,15 +48,7 @@ ${truncate(input.resumeText)}
 Score the fit and return the JSON result.`;
 }
 
-let client: Anthropic | null = null;
-function getClient() {
-  client ??= new Anthropic({ apiKey: serverEnv.anthropicApiKey, maxRetries: 2, timeout: 110_000 });
-  return client;
-}
-
 /** Calls Claude with structured output and validates the result. Throws MatchError with an HTTP status. */
-type ParseClient = Pick<Anthropic, "messages">;
-
 export async function runMatch(
   input: { role: string; company: string; jobDescription: string; resumeText: string },
   deps: { client?: ParseClient; model?: string } = {},
@@ -64,7 +56,7 @@ export async function runMatch(
   const model = deps.model ?? serverEnv.anthropicModel;
   let response;
   try {
-    response = await (deps.client ?? getClient()).messages.parse({
+    response = await (deps.client ?? getAnthropic()).messages.parse({
       model,
       max_tokens: 16000,
       system: SYSTEM,
@@ -72,39 +64,10 @@ export async function runMatch(
       output_config: { format: zodOutputFormat(matchOutputSchema), effort: "medium" },
     });
   } catch (error) {
-    if (error instanceof Anthropic.RateLimitError) {
-      throw new MatchError("The AI service is busy. Please try again in a minute.", 503);
-    }
-    if (
-      error instanceof Anthropic.AuthenticationError ||
-      error instanceof Anthropic.PermissionDeniedError
-    ) {
-      console.error("[ai] auth", error.status, error.message);
-      throw new MatchError("AI matching is misconfigured on the server.", 503);
-    }
-    if (error instanceof Anthropic.BadRequestError || error instanceof Anthropic.NotFoundError) {
-      console.error("[ai] bad request", error.status, error.message);
-      throw new MatchError(
-        "The AI request was rejected. Check ANTHROPIC_MODEL on the server.",
-        502,
-      );
-    }
-    if (error instanceof Anthropic.APIConnectionTimeoutError) {
-      throw new MatchError("The AI service took too long. Please try again.", 504);
-    }
-    if (error instanceof Anthropic.APIError) {
-      console.error("[ai] api error", error.status, error.message);
-      throw new MatchError("The AI service had a problem. Please try again.", 502);
-    }
-    throw error;
+    toAiError(error);
   }
 
-  if (response.stop_reason === "refusal") {
-    throw new MatchError("The AI declined to analyse this content.", 422);
-  }
-  if (response.stop_reason === "max_tokens") {
-    throw new MatchError("The AI response was cut off. Please try again.", 502);
-  }
+  checkStopReason(response.stop_reason);
   const parsed = matchResultSchema.safeParse(
     response.parsed_output && {
       ...response.parsed_output,
@@ -113,7 +76,7 @@ export async function runMatch(
   );
   if (!parsed.success) {
     console.error("[ai] invalid output", parsed.error.issues);
-    throw new MatchError("The AI returned an unexpected result. Please try again.", 502);
+    throw new AiError("The AI returned an unexpected result. Please try again.", 502);
   }
   return { result: parsed.data, model: response.model ?? model };
 }

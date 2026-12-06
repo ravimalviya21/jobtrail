@@ -113,20 +113,29 @@ credentials. To turn it on locally:
 
 For production, see [Google OAuth in production](#google-oauth-in-production).
 
-### AI resume match
+### AI features: resume match and companies from a screenshot
 
 Set `ANTHROPIC_API_KEY` in `.env.local` and restart `pnpm dev`. You can create a key in the
-[Claude Console](https://platform.claude.com/).
+[Claude Console](https://platform.claude.com/). The same key turns on both features.
 
 - **Model.** The default is `claude-opus-5-5`. To use a different Claude model, set
   `ANTHROPIC_MODEL`.
-- **Where it appears.** An **AI match** tab on each application. It needs a job description on the
+- **Resume match.** An **AI match** tab on each application. It needs a job description on the
   application and a resume version that has text. Text is extracted from an uploaded PDF, or you can
-  paste it.
-- **Limit.** Each user gets 20 runs per rolling 24 hours.
-- **Without a key.** The feature shows as "not configured" and nothing breaks.
+  paste it. Each user gets 20 runs per rolling 24 hours.
+- **Companies from a screenshot.** Click **From screenshot** on the Companies page, or choose
+  **+ Add → Companies from screenshot**. Upload, drop or paste (⌘V / Ctrl+V) a screenshot of a
+  company page, a LinkedIn profile, a job post or a list of companies.
+  - Claude reads the companies in it and adds them to your list: name, website, industry, size,
+    locations and a short description.
+  - Companies you already track (same name, ignoring case) are skipped.
+  - The screenshot is downscaled in the browser, sent once, and not stored.
+  - Each user gets 30 screenshots per rolling 24 hours.
+- **Without a key.** Resume match shows as "not configured", the screenshot option is hidden, and
+  nothing else breaks.
 
-The key stays on the server. The browser only calls `/api/ai/match`.
+The key stays on the server. The browser only calls `/api/ai/match` and
+`/api/ai/company-screenshot`.
 
 ### Email reminders (future step)
 

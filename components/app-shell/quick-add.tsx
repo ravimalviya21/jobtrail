@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, FileText, ListChecks, Plus, Upload, UserPlus } from "lucide-react";
+import { Building2, FileText, ImageUp, ListChecks, Plus, Upload, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -15,11 +15,19 @@ import { ApplicationFormDialog } from "@/components/applications/application-for
 import { CompanyFormDialog } from "@/components/companies/company-form-dialog";
 import { ContactFormDialog } from "@/components/contacts/contact-form-dialog";
 import { ResumeFormDialog } from "@/components/resumes/resume-form-dialog";
+import { ScreenshotImportDialog } from "@/components/companies/screenshot-import-dialog";
 
-type Kind = "company" | "application" | "resume" | "contact" | null;
+type Kind = "company" | "screenshot" | "application" | "resume" | "contact" | null;
 
 /** Top-bar "+ Add" quick-create menu. */
-export function QuickAdd({ extraItems }: { extraItems?: React.ReactNode }) {
+export function QuickAdd({
+  extraItems,
+  aiEnabled = false,
+}: {
+  extraItems?: React.ReactNode;
+  /** Shows "Companies from screenshot" (needs ANTHROPIC_API_KEY on the server). */
+  aiEnabled?: boolean;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState<Kind>(null);
   const close = (o: boolean) => !o && setOpen(null);
@@ -40,6 +48,11 @@ export function QuickAdd({ extraItems }: { extraItems?: React.ReactNode }) {
           <DropdownMenuItem onSelect={() => setOpen("company")}>
             <Building2 className="size-4" aria-hidden /> Company
           </DropdownMenuItem>
+          {aiEnabled ? (
+            <DropdownMenuItem onSelect={() => setOpen("screenshot")}>
+              <ImageUp className="size-4" aria-hidden /> Companies from screenshot
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem onSelect={() => setOpen("resume")}>
             <FileText className="size-4" aria-hidden /> Resume version
           </DropdownMenuItem>
@@ -63,6 +76,7 @@ export function QuickAdd({ extraItems }: { extraItems?: React.ReactNode }) {
         onOpenChange={close}
         onSaved={(c) => router.push(`/app/companies/${c.id}`)}
       />
+      <ScreenshotImportDialog open={open === "screenshot"} onOpenChange={close} />
       <ResumeFormDialog open={open === "resume"} onOpenChange={close} />
       <ContactFormDialog open={open === "contact"} onOpenChange={close} />
     </>

@@ -104,6 +104,32 @@ Choices made where the spec was ambiguous or where the current toolchain differs
   Without `ANTHROPIC_API_KEY` the route returns 503 and the tab shows "AI matching is not
   configured".
 
+## Companies from a screenshot (added after v1)
+
+- **Flow.** Upload, drop or paste a screenshot. `POST /api/ai/company-screenshot` sends it to
+  Claude as an image with a Zod structured-output schema. The result is cleaned and re-validated
+  with the normal company schema, and the companies are **added straight away**, as requested. There
+  is no review step; the result lists links to each new company so mistakes can be fixed there.
+- **What's extracted.** Name, website, LinkedIn URL, industry, size, HQ, locations and a one or two
+  sentence description (into notes). Priority defaults to medium, and no tags are added. One
+  screenshot can hold up to 20 companies, for lists and search results.
+- **Duplicates.** A company whose name matches one you already track (ignoring case) is skipped and
+  listed as "already in your list". Existing companies are not updated or merged.
+- **Industry labels.** The user's existing industry labels are sent with the image, so Claude
+  reuses "Fintech" instead of inventing "Financial Technology".
+- **Website guesses.** Claude may fill in a well-known official domain that isn't visible in the
+  screenshot, but only when confident.
+- **Image handling.** The browser downscales to 2,576 px on the long edge (the vision maximum) and
+  re-encodes to WebP or JPEG. The server re-checks size (5 MB or less) and detects the type from the
+  file's bytes. The image is never stored. Text in the image is treated as untrusted.
+- **Limit.** 30 screenshots per user per rolling 24 hours, counted in a new `ai_usage_events`
+  table. The attempt is recorded before the API call, so failed or empty reads also count. The
+  table has select and insert policies only (no update or delete) so a user can't erase usage to
+  reset the limit; it's removed with the account by cascade.
+- **Effort.** `effort: "low"`, since reading a screenshot is simpler than scoring a resume. The
+  model comes from the same `ANTHROPIC_MODEL` setting.
+- **Hidden without a key**, like the rest of the AI features.
+
 ## Settings, onboarding and tests
 
 - **Account deletion** first removes the user's files from the `resumes` bucket using their own
